@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreCapacityCalculationRequest;
+use App\Models\CapacityCalculation;
+use App\Services\CapacityCalculationService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class CapacityCalculationController extends Controller
+{
+    public function index(): View
+    {
+        $calculations = CapacityCalculation::with('creator')
+            ->latest('calculated_at')
+            ->paginate(10);
+
+        return view('capacity-calculations.index', compact('calculations'));
+    }
+
+    public function store(
+        StoreCapacityCalculationRequest $request,
+        CapacityCalculationService $service
+    ): RedirectResponse {
+        $service->calculate([
+            ...$request->validated(),
+            'created_by' => auth()->id(),
+        ]);
+
+        return back()->with('success', 'Estimasi kapasitas ayam berhasil disimpan.');
+    }
+}
