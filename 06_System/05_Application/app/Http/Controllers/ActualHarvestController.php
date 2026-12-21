@@ -11,11 +11,19 @@ class ActualHarvestController extends Controller
 {
     public function index()
     {
-        $harvests = ActualHarvestRecord::with('plantingCycle.plot')
+        $harvests = ActualHarvestRecord::with([
+            'plantingCycle.plot',
+            'allocation',
+        ])
             ->latest('harvest_date')
             ->paginate(10);
 
-        return view('harvests.index', compact('harvests'));
+        $cycles = PlantingCycle::with('plot')
+            ->where('status', 'ongoing')
+            ->orderByDesc('planted_at')
+            ->get();
+
+        return view('harvests.index', compact('harvests', 'cycles'));
     }
 
     public function store(

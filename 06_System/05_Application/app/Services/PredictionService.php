@@ -8,6 +8,7 @@ use App\Models\PredictionRun;
 use AsaSmartFarming\Domain\Calculations\ProductionEstimator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class PredictionService
 {
@@ -29,6 +30,12 @@ class PredictionService
             $cycle = PlantingCycle::with('plot')
                 ->lockForUpdate()
                 ->findOrFail($validated['planting_cycle_id']);
+
+            if ($cycle->status !== 'ongoing') {
+                throw ValidationException::withMessages([
+                    'planting_cycle_id' => 'Prediksi hanya dapat dicatat untuk siklus tanam yang masih berlangsung.',
+                ]);
+            }
 
             $modelVersion = ModelVersion::findOrFail(
                 $validated['model_version_id']

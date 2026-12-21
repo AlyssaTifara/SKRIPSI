@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCapacityCalculationRequest;
 use App\Models\CapacityCalculation;
+use App\Models\HarvestAllocation;
 use App\Services\CapacityCalculationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -16,7 +17,19 @@ class CapacityCalculationController extends Controller
             ->latest('calculated_at')
             ->paginate(10);
 
-        return view('capacity-calculations.index', compact('calculations'));
+        $allocations = HarvestAllocation::query()
+            ->where('feed_kg', '>', 0)
+            ->whereHas('harvestRecord')
+            ->get();
+
+        $availableMaizeKg = (float) $allocations->sum('feed_kg');
+        $allocationCount = $allocations->count();
+
+        return view('capacity-calculations.index', compact(
+            'calculations',
+            'availableMaizeKg',
+            'allocationCount'
+        ));
     }
 
     public function store(

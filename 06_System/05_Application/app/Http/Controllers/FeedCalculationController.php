@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFeedCalculationRequest;
 use App\Models\FeedCalculation;
+use App\Models\PopulationUpdate;
 use App\Services\FeedCalculationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -16,7 +17,15 @@ class FeedCalculationController extends Controller
             ->latest('calculated_at')
             ->paginate(10);
 
-        return view('feed-calculations.index', compact('calculations'));
+        $populationUpdates = PopulationUpdate::query()
+            ->where('effective_at', '<=', now())
+            ->orderByDesc('effective_at')
+            ->get();
+
+        return view('feed-calculations.index', compact(
+            'calculations',
+            'populationUpdates'
+        ));
     }
 
     public function store(

@@ -20,7 +20,6 @@ class PlantingCycleService
             'created_by' => ['required', 'integer', 'exists:users,id'],
             'planted_at' => ['required', 'date'],
             'expected_harvest_at' => ['nullable', 'date', 'after_or_equal:planted_at'],
-            'cultivation_system' => ['required', 'string', 'max:50'],
         ])->validate();
 
         return DB::transaction(function () use ($validated) {
@@ -49,7 +48,6 @@ class PlantingCycleService
                 'cycle_number' => $cycleNumber,
                 'planted_at' => $validated['planted_at'],
                 'expected_harvest_at' => $validated['expected_harvest_at'] ?? null,
-                'cultivation_system' => $validated['cultivation_system'],
                 'status' => 'ongoing',
             ]);
         });

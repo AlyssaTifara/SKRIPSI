@@ -17,7 +17,6 @@ class StorePlantingCycleRequest extends FormRequest
             'plot_id' => ['required', 'integer', 'exists:plots,id'],
             'planted_at' => ['required', 'date'],
             'expected_harvest_at' => ['nullable', 'date', 'after_or_equal:planted_at'],
-            'cultivation_system' => ['required', 'string', 'max:50'],
         ];
     }
 }

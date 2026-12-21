@@ -15,7 +15,6 @@ class PlantingCycle extends Model
         'planted_at',
         'expected_harvest_at',
         'harvested_at',
-        'cultivation_system',
         'status',
     ];
 
